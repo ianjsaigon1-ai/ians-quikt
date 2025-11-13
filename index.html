@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ian's QuikT - Futuristic Communication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f3ff;
+            --primary-glow: rgba(0, 243, 255, 0.7);
+            --secondary: #7b42f6;
+            --accent: #ff2a6d;
+            --bg: #0a0e17;
+            --card-bg: rgba(16, 22, 36, 0.8);
+            --text: #ffffff;
+            --text-muted: #a0aec0;
+            --success: #00ff9d;
+            --warning: #ffde59;
+            --error: #ff2965;
+            --border: rgba(0, 243, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Circuit Board Background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(10, 14, 23, 0.9) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(10, 14, 23, 0.9) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+        }
+
+        /* Animated circuit lines */
+        .circuit-line {
+            position: fixed;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .circuit-line.horizontal {
+            height: 1px;
+            width: 100%;
+            animation: pulseHorizontal 8s infinite linear;
+        }
+
+        .circuit-line.vertical {
+            width: 1px;
+            height: 100%;
+            animation: pulseVertical 10s infinite linear;
+        }
+
+        @keyframes pulseHorizontal {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes pulseVertical {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .comms-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .comms-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .user-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .user-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            border: 2px solid var(--primary);
+        }
+
+        .user-info h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .lang-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .lang-label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+            flex: 1;
+        }
+
+        .swap-btn {
+            background: var(--primary);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .text-area {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            width: 100%;
+            color: var(--text);
+            font-size: 1rem;
+            resize: none;
+            margin-bottom: 20px;
+            min-height: 120px;
+            font-family: 'Exo 2', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .text-area:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.mic {
+            background: linear-gradient(135deg, var(--accent), #ff6b9d);
+        }
+
+        .btn.mic.active {
+            background: linear-gradient(135deg, #ff2965, #ff6b9d);
+            animation: pulse 1.5s infinite;
+        }
+
+        .btn.speak {
+            background: linear-gradient(135deg, var(--success), #00ccff);
+        }
+
+        .btn.copy {
+            background: linear-gradient(135deg, var(--warning), #ffaa00);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 42, 109, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 42, 109, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 42, 109, 0); }
+        }
+
+        .status {
+            text-align: center;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .status.translating {
+            color: var(--warning);
+            border-color: var(--warning);
+            box-shadow: 0 0 10px rgba(255, 222, 89, 0.3);
+        }
+
+        .status.success {
+            color: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
+        }
+
+        .status.error {
+            color: var(--error);
+            border-color: var(--error);
+            box-shadow: 0 0 10px rgba(255, 41, 101, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 0 8px;
+            margin-top: 15px;
+        }
+
+        .connection-status {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .connection-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 8px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .comms-container {
+                gap: 20px;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Circuit board animation lines -->
+    <div class="circuit-line horizontal" style="top: 20%;"></div>
+    <div class="circuit-line horizontal" style="top: 50%;"></div>
+    <div class="circuit-line horizontal" style="top: 80%;"></div>
+    <div class="circuit-line vertical" style="left: 20%;"></div>
+    <div class="circuit-line vertical" style="left: 50%;"></div>
+    <div class="circuit-line vertical" style="left: 80%;"></div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1 class="logo">IAN'S QUIKT</h1>
+            <p class="tagline">Real-time English ↔ Vietnamese Communication</p>
+        </div>
+
+        <div class="comms-container">
+            <!-- User 1 Panel -->
+            <div class="user-panel">
+                <div class="user-header">
+                    <div class="user-avatar">U1</div>
+                    <div class="user-info">
+                        <h3>User 1</h3>
+                        <p>English Speaker</p>
+                    </div>
+                </div>
+
+                <div class="lang-switcher">
+                    <div class="lang-label" id="user1SourceLabel">English</div>
+                    <button class="swap-btn" id="swapBtn1">⇄</button>
+                    <div class="lang-label" id="user1TargetLabel">Vietnamese</div>
+                </div>
+
+                <textarea class="text-area" id="user1Input" placeholder="Type or speak in English..."></textarea>
+                <textarea class="text-area" id="user1Output" readonly placeholder="Vietnamese translation will appear here..."></textarea>
+
+                <div class="controls">
+                    <button class="btn mic" id="micBtn1">
+                        <span>🎤</span> Start Mic
+                    </button>
+                    <button class="btn speak" id="speakInBtn1">
+                        <span>🔊</span> Speak Input
+                    </button>
+                    <button class="btn speak" id="speakOutBtn1">
+                        <span>🔊</span> Speak Output
+                    </button>
+                    <button class="btn copy" id="copyBtn1">
+                        <span>📋</span> Copy Text
+                    </button>
+                </div>
+
+                <div class="status" id="status1">Ready to translate</div>
+                <div class="stats">
+                    <span id="charCount1">0 characters</span>
+                    <span id="translationTime1">Response: -</span>
+                </div>
+            </div>
+
+            <!-- User 2 Panel -->
+            <div class="user-panel">
+                <div class="user-header">
+                    <div class="user-avatar">U2</div>
+                    <div class="user-info">
+                        <h3>User 2</h3>
+                        <p>Vietnamese Speaker</p>
+                    </div>
+                </div>
+
+                <div class="lang-switcher">
+                    <div class="lang-label" id="user2SourceLabel">Vietnamese</div>
+                    <button class="swap-btn" id="swapBtn2">⇄</button>
+                    <div class="lang-label" id="user2TargetLabel">English</div>
+                </div>
+
+                <textarea class="text-area" id="user2Input" placeholder="Type or speak in Vietnamese..."></textarea>
+                <textarea class="text-area" id="user2Output" readonly placeholder="English translation will appear here..."></textarea>
+
+                <div class="controls">
+                    <button class="btn mic" id="micBtn2">
+                        <span>🎤</span> Start Mic
+                    </button>
+                    <button class="btn speak" id="speakInBtn2">
+                        <span>🔊</span> Speak Input
+                    </button>
+                    <button class="btn speak" id="speakOutBtn2">
+                        <span>🔊</span> Speak Output
+                    </button>
+                    <button class="btn copy" id="copyBtn2">
+                        <span>📋</span> Copy Text
+                    </button>
+                </div>
+
+                <div class="status" id="status2">Ready to translate</div>
+                <div class="stats">
+                    <span id="charCount2">0 characters</span>
+                    <span id="translationTime2">Response: -</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-status">
+            <span class="connection-dot"></span>
+            QuikT Communication Channel: ACTIVE
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements for User 1
+        const status1 = document.getElementById("status1");
+        const input1 = document.getElementById("user1Input");
+        const output1 = document.getElementById("user1Output");
+        const micBtn1 = document.getElementById("micBtn1");
+        const swapBtn1 = document.getElementById("swapBtn1");
+        const sourceLangLabel1 = document.getElementById("user1SourceLabel");
+        const targetLangLabel1 = document.getElementById("user1TargetLabel");
+        const speakInBtn1 = document.getElementById("speakInBtn1");
+        const speakOutBtn1 = document.getElementById("speakOutBtn1");
+        const copyBtn1 = document.getElementById("copyBtn1");
+        const charCount1 = document.getElementById("charCount1");
+        const translationTime1 = document.getElementById("translationTime1");
+
+        // DOM Elements for User 2
+        const status2 = document.getElementById("status2");
+        const input2 = document.getElementById("user2Input");
+        const output2 = document.getElementById("user2Output");
+        const micBtn2 = document.getElementById("micBtn2");
+        const swapBtn2 = document.getElementById("swapBtn2");
+        const sourceLangLabel2 = document.getElementById("user2SourceLabel");
+        const targetLangLabel2 = document.getElementById("user2TargetLabel");
+        const speakInBtn2 = document.getElementById("speakInBtn2");
+        const speakOutBtn2 = document.getElementById("speakOutBtn2");
+        const copyBtn2 = document.getElementById("copyBtn2");
+        const charCount2 = document.getElementById("charCount2");
+        const translationTime2 = document.getElementById("translationTime2");
+
+        // App State for User 1
+        let sourceLang1 = 'en';
+        let targetLang1 = 'vi';
+        let recognition1;
+        let isListening1 = false;
+
+        // App State for User 2
+        let sourceLang2 = 'vi';
+        let targetLang2 = 'en';
+        let recognition2;
+        let isListening2 = false;
+
+        // Shared
+        let synth = window.speechSynthesis;
+        const translationCache = new Map();
+
+        // Common phrases for instant translation
+        const commonPhrases = {
+            'en-vi': {
+                'hello': 'xin chào',
+                'thank you': 'cảm ơn',
+                'goodbye': 'tạm biệt',
+                'how are you': 'bạn khỏe không',
+                'yes': 'có',
+                'no': 'không',
+                'please': 'làm ơn',
+                'sorry': 'xin lỗi',
+                'good morning': 'chào buổi sáng',
+                'good night': 'chúc ngủ ngon',
+                'what is your name': 'bạn tên là gì',
+                'my name is': 'tên tôi là',
+                'where are you from': 'bạn đến từ đâu',
+                'i love you': 'tôi yêu bạn',
+                'see you later': 'hẹn gặp lại',
+                'how much is this': 'cái này giá bao nhiêu'
+            },
+            'vi-en': {
+                'xin chào': 'hello',
+                'cảm ơn': 'thank you',
+                'tạm biệt': 'goodbye',
+                'bạn khỏe không': 'how are you',
+                'có': 'yes',
+                'không': 'no',
+                'làm ơn': 'please',
+                'xin lỗi': 'sorry',
+                'chào buổi sáng': 'good morning',
+                'chúc ngủ ngon': 'good night',
+                'bạn tên là gì': 'what is your name',
+                'tên tôi là': 'my name is',
+                'bạn đến từ đâu': 'where are you from',
+                'tôi yêu bạn': 'i love you',
+                'hẹn gặp lại': 'see you later',
+                'cái này giá bao nhiêu': 'how much is this'
+            }
+        };
+
+        // Set status with visual feedback
+        function setStatus(statusEl, message, type = '') {
+            statusEl.textContent = message;
+            statusEl.className = 'status';
+            if (type) statusEl.classList.add(type);
+        }
+
+        // Update character count
+        function updateCharCount(inputEl, charCountEl) {
+            const count = inputEl.value.length;
+            charCountEl.textContent = `${count} character${count !== 1 ? 's' : ''}`;
+        }
+
+        // Text-to-speech function
+        function speak(text, lang) {
+            if (!text.trim()) return;
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            synth.cancel();
+            synth.speak(utterance);
+        }
+
+        // Optimized translation function
+        async function translateText(text, fromLang, toLang) {
+            if (!text.trim()) return "";
+            
+            const textLower = text.toLowerCase();
+            const phraseKey = `${fromLang}-${toLang}`;
+            
+            // Check common phrases first
+            if (commonPhrases[phraseKey] && commonPhrases[phraseKey][textLower]) {
+                return commonPhrases[phraseKey][textLower];
+            }
+            
+            // Check cache
+            const cacheKey = `${phraseKey}-${text}`;
+            if (translationCache.has(cacheKey)) {
+                return translationCache.get(cacheKey);
+            }
+            
+            // API translation
+            try {
+                const startTime = performance.now();
+                
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Translation timeout')), 5000)
+                );
+                
+                const translationPromise = fetch(
+                    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${fromLang}|${toLang}`
+                );
+                
+                const response = await Promise.race([translationPromise, timeoutPromise]);
+                const data = await response.json();
+                
+                const endTime = performance.now();
+                const translationTime = (endTime - startTime).toFixed(0);
+                
+                if (data.responseData?.translatedText) {
+                    translationCache.set(cacheKey, data.responseData.translatedText);
+                    return data.responseData.translatedText;
+                }
+            } catch (error) {
+                console.error('Translation error:', error);
+                return "[Translation Error]";
+            }
+            
+            return "[Translation Error]";
+        }
+
+        // Initialize speech recognition for a user
+        function initSpeechRecognition(recognition, inputEl, statusEl, sourceLang) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                
+                recognition.onresult = (event) => {
+                    let finalTranscript = "";
+                    let interimTranscript = "";
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+                    
+                    inputEl.value = finalTranscript + interimTranscript;
+                    updateCharCount(inputEl, inputEl === input1 ? charCount1 : charCount2);
+                    
+                    if (event.results[event.results.length - 1].isFinal) {
+                        inputEl.dispatchEvent(new Event("input"));
+                    }
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    setStatus(statusEl, `Speech error: ${event.error}`, "error");
+                };
+            } else {
+                if (inputEl === input1) {
+                    micBtn1.disabled = true;
+                } else {
+                    micBtn2.disabled = true;
+                }
+                setStatus(statusEl, "Speech recognition not supported", "error");
+            }
+        }
+
+        // Speech recognition controls
+        function startListening(recognition, micBtn, statusEl, sourceLang) {
+            if (input1 === micBtn.parentElement.parentElement.querySelector('.text-area')) {
+                isListening1 = true;
+            } else {
+                isListening2 = true;
+            }
+            
+            micBtn.classList.add("active");
+            micBtn.innerHTML = '<span>🛑</span> Stop Mic';
+            recognition.lang = sourceLang === "en" ? "en-US" : "vi-VN";
+            recognition.start();
+            setStatus(statusEl, "Listening... Speak now", "translating");
+        }
+
+        function stopListening(recognition, micBtn, statusEl) {
+            if (input1 === micBtn.parentElement.parentElement.querySelector('.text-area')) {
+                isListening1 = false;
+            } else {
+                isListening2 = false;
+            }
+            
+            micBtn.classList.remove("active");
+            micBtn.innerHTML = '<span>🎤</span> Start Mic';
+            recognition.stop();
+            setStatus(statusEl, "Ready to translate");
+        }
+
+        // Language swapping
+        function swapLanguages(user) {
+            if (user === 1) {
+                [sourceLang1, targetLang1] = [targetLang1, sourceLang1];
+                [sourceLangLabel1.textContent, targetLangLabel1.textContent] = 
+                    [targetLangLabel1.textContent, sourceLangLabel1.textContent];
+                
+                [input1.value, output1.value] = [output1.value, input1.value];
+                
+                updateCharCount(input1, charCount1);
+                
+                if (isListening1) {
+                    stopListening(recognition1, micBtn1, status1);
+                    startListening(recognition1, micBtn1, status1, sourceLang1);
+                }
+                
+                if (input1.value.trim()) {
+                    input1.dispatchEvent(new Event("input"));
+                }
+            } else {
+                [sourceLang2, targetLang2] = [targetLang2, sourceLang2];
+                [sourceLangLabel2.textContent, targetLangLabel2.textContent] = 
+                    [targetLangLabel2.textContent, sourceLangLabel2.textContent];
+                
+                [input2.value, output2.value] = [output2.value, input2.value];
+                
+                updateCharCount(input2, charCount2);
+                
+                if (isListening2) {
+                    stopListening(recognition2, micBtn2, status2);
+                    startListening(recognition2, micBtn2, status2, sourceLang2);
+                }
+                
+                if (input2.value.trim()) {
+                    input2.dispatchEvent(new Event("input"));
+                }
+            }
+        }
+
+        // Debounced translation for User 1
+        let debounce1;
+        input1.addEventListener("input", () => {
+            clearTimeout(debounce1);
+            const text = input1.value.trim();
+            
+            updateCharCount(input1, charCount1);
+            
+            if (!text) {
+                output1.value = "";
+                setStatus(status1, "Ready to translate");
+                return;
+            }
+            
+            setStatus(status1, "Translating...", "translating");
+            
+            const delay = text.length <= 10 ? 150 : (text.length <= 50 ? 250 : 350);
+            
+            debounce1 = setTimeout(async () => {
+                const startTime = performance.now();
+                const translated = await translateText(text, sourceLang1, targetLang1);
+                const endTime = performance.now();
+                const translationTime = (endTime - startTime).toFixed(0);
+                
+                output1.value = translated;
+                translationTime1.textContent = `Response: ${translationTime}ms`;
+                setStatus(status1, "Translation complete", "success");
+            }, delay);
+        });
+
+        // Debounced translation for User 2
+        let debounce2;
+        input2.addEventListener("input", () => {
+            clearTimeout(debounce2);
+            const text = input2.value.trim();
+            
+            updateCharCount(input2, charCount2);
+            
+            if (!text) {
+                output2.value = "";
+                setStatus(status2, "Ready to translate");
+                return;
+            }
+            
+            setStatus(status2, "Translating...", "translating");
+            
+            const delay = text.length <= 10 ? 150 : (text.length <= 50 ? 250 : 350);
+            
+            debounce2 = setTimeout(async () => {
+                const startTime = performance.now();
+                const translated = await translateText(text, sourceLang2, targetLang2);
+                const endTime = performance.now();
+                const translationTime = (endTime - startTime).toFixed(0);
+                
+                output2.value = translated;
+                translationTime2.textContent = `Response: ${translationTime}ms`;
+                setStatus(status2, "Translation complete", "success");
+            }, delay);
+        });
+
+        // Initialize speech recognition
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            recognition1 = new SpeechRecognition();
+            recognition2 = new SpeechRecognition();
+            
+            initSpeechRecognition(recognition1, input1, status1, sourceLang1);
+            initSpeechRecognition(recognition2, input2, status2, sourceLang2);
+        }
+
+        // Event listeners for User 1
+        swapBtn1.addEventListener('click', () => swapLanguages(1));
+        micBtn1.addEventListener('click', () => isListening1 ? stopListening(recognition1, micBtn1, status1) : startListening(recognition1, micBtn1, status1, sourceLang1));
+        speakInBtn1.addEventListener('click', () => speak(input1.value, sourceLang1 === "en" ? "en-US" : "vi-VN"));
+        speakOutBtn1.addEventListener('click', () => speak(output1.value, targetLang1 === "en" ? "en-US" : "vi-VN"));
+        
+        copyBtn1.addEventListener('click', () => {
+            if (!output1.value) return;
+            
+            navigator.clipboard.writeText(output1.value)
+                .then(() => {
+                    const originalText = copyBtn1.innerHTML;
+                    copyBtn1.innerHTML = '<span>✅</span> Copied!';
+                    setTimeout(() => {
+                        copyBtn1.innerHTML = originalText;
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                    setStatus(status1, "Failed to copy to clipboard", "error");
+                });
+        });
+
+        // Event listeners for User 2
+        swapBtn2.addEventListener('click', () => swapLanguages(2));
+        micBtn2.addEventListener('click', () => isListening2 ? stopListening(recognition2, micBtn2, status2) : startListening(recognition2, micBtn2, status2, sourceLang2));
+        speakInBtn2.addEventListener('click', () => speak(input2.value, sourceLang2 === "en" ? "en-US" : "vi-VN"));
+        speakOutBtn2.addEventListener('click', () => speak(output2.value, targetLang2 === "en" ? "en-US" : "vi-VN"));
+        
+        copyBtn2.addEventListener('click', () => {
+            if (!output2.value) return;
+            
+            navigator.clipboard.writeText(output2.value)
+                .then(() => {
+                    const originalText = copyBtn2.innerHTML;
+                    copyBtn2.innerHTML = '<span>✅</span> Copied!';
+                    setTimeout(() => {
+                        copyBtn2.innerHTML = originalText;
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                    setStatus(status2, "Failed to copy to clipboard", "error");
+                });
+        });
+
+        // Initialize
+        updateCharCount(input1, charCount1);
+        updateCharCount(input2, charCount2);
+        setStatus(status1, "Ready to translate");
+        setStatus(status2, "Ready to translate");
+    </script>
+</body>
+</html>
